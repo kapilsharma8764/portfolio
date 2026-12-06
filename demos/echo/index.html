@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echo | A player that listens back</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--c1:#ff3d7f;--c2:#3a0ca3;--ink:#fff}
+body{min-height:100vh;color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden;background:var(--c2);transition:background 1s}
+.bg{position:fixed;inset:-20%;background:radial-gradient(circle at 30% 40%,var(--c1),transparent 45%),radial-gradient(circle at 75% 70%,#00000066,transparent 50%);filter:blur(40px);transition:all 1s;animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(6%,-4%) scale(1.1)}}
+.grain{position:fixed;inset:0;opacity:.12;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+#root{position:relative;height:100vh;display:grid;grid-template-columns:1.15fr 1fr}
+nav{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:28px 50px;z-index:3;font-weight:700}
+.logo{font-size:26px;letter-spacing:-1px;font-weight:900}
+.deck{position:relative;display:grid;place-items:center}
+#viz{position:absolute;width:820px;height:820px}
+.vinyl{width:430px;height:430px;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 2px,#1c1c1c 2px 4px);box-shadow:0 40px 80px #0008;display:grid;place-items:center;position:relative}
+.vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent,#ffffff22,transparent 30%,transparent 50%,#ffffff18,transparent 80%)}
+.label{width:150px;height:150px;border-radius:50%;background:var(--c1);display:grid;place-items:center;font-weight:900;font-size:22px;color:#000;transition:background 1s}
+.label i{width:12px;height:12px;border-radius:50%;background:#111;display:block}
+.side{display:flex;flex-direction:column;justify-content:center;padding:100px 60px 60px 20px}
+.now{font-size:13px;letter-spacing:4px;text-transform:uppercase;opacity:.7}
+h1{font-size:112px;line-height:.88;letter-spacing:-5px;font-weight:900;margin:14px 0 8px;min-height:200px}
+h1 .ch{display:inline-block}
+.artist{font-size:20px;opacity:.8;margin-bottom:34px}
+.bar{height:4px;background:#ffffff33;border-radius:4px;overflow:hidden;margin-bottom:10px}
+.bar i{display:block;height:100%;background:#fff;width:0}
+.times{display:flex;justify-content:space-between;font-size:13px;opacity:.7;font-variant-numeric:tabular-nums;margin-bottom:26px}
+.ctrl{display:flex;align-items:center;gap:20px;margin-bottom:40px}
+.ctrl button{display:grid;place-items:center;border:0;cursor:pointer;color:inherit;background:#ffffff1f;width:58px;height:58px;border-radius:50%;font-size:20px;backdrop-filter:blur(8px)}
+.ctrl .play{width:88px;height:88px;background:#fff;color:#000;font-size:30px}
+.list{display:flex;flex-direction:column;gap:8px}
+.tr{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:14px;padding:14px 18px;border-radius:16px;cursor:pointer;background:#ffffff0d;border:1px solid transparent;transition:background .3s}
+.tr:hover{background:#ffffff1f}
+.tr.on{border-color:#ffffff66;background:#ffffff26}
+.tr b{font-size:17px}
+.tr span{opacity:.65;font-size:14px}
+.tr .sw{width:40px;height:40px;border-radius:10px}
+.eq{display:flex;gap:3px;align-items:end;height:16px}
+.eq i{width:3px;background:#fff;height:30%;animation:eq .8s infinite alternate}
+.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{to{height:100%}}
+.cursor{position:fixed;width:16px;height:16px;border-radius:50%;background:#fff;mix-blend-mode:difference;pointer-events:none;z-index:9;transform:translate(-50%,-50%)}
+.hint{position:absolute;bottom:30px;left:50px;font-size:13px;opacity:.6;z-index:3}
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="grain"></div>
+<div id="root"></div>
+<div class="cursor" id="cur"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.25.6/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef } = React;
+
+// Tracks are generated live with the Web Audio API (no audio files): chords, bass and drums.
+const TRACKS = [
+  { title: 'Neon Monsoon', artist: 'Echo Sessions', bpm: 108, root: 57, scale: [0, 3, 7, 10], c1: '#ff3d7f', c2: '#3a0ca3', len: 96 },
+  { title: 'Chai at 2AM', artist: 'Lo-fi Room', bpm: 78, root: 53, scale: [0, 4, 7, 11], c1: '#ffb703', c2: '#7a2e0e', len: 124 },
+  { title: 'Metro Lines', artist: 'Night Transit', bpm: 124, root: 50, scale: [0, 3, 7, 12], c1: '#2ee6a6', c2: '#08324a', len: 88 },
+  { title: 'Paper Kites', artist: 'Sundays', bpm: 92, root: 60, scale: [0, 4, 9, 7], c1: '#8ecae6', c2: '#5a189a', len: 110 },
+];
+const PROG = [0, 5, 3, 4];   // chord roots in scale steps
+const hz = m => 440 * 2 ** ((m - 69) / 12);
+
+class Engine {
+  constructor() {
+    this.ctx = new AudioContext();
+    this.out = this.ctx.createGain(); this.out.gain.value = 0.5;
+    this.an = this.ctx.createAnalyser(); this.an.fftSize = 512; this.an.smoothingTimeConstant = 0.8;
+    this.out.connect(this.an); this.an.connect(this.ctx.destination);
+    this.data = new Uint8Array(this.an.frequencyBinCount); this.wave = new Uint8Array(this.an.fftSize);
+  }
+  tone(f, t, d, type, v) {
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.connect(g); g.connect(this.out); o.start(t); o.stop(t + d + 0.05);
+  }
+  kick(t) { const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.15);
+    g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3); o.connect(g); g.connect(this.out); o.start(t); o.stop(t + 0.32); }
+  hat(t) { const b = this.ctx.createBuffer(1, 2205, 44100), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain(); f.type = 'highpass'; f.frequency.value = 7000;
+    g.gain.setValueAtTime(0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05); s.buffer = b; s.connect(f); f.connect(g); g.connect(this.out); s.start(t); }
+  play(tr) {
+    this.stop(); this.tr = tr; this.step = 0; this.next = this.ctx.currentTime + 0.05;
+    this.timer = setInterval(() => this.schedule(), 25);
+  }
+  schedule() {
+    const tr = this.tr, sp = 60 / tr.bpm / 4;
+    while (this.next < this.ctx.currentTime + 0.12) {
+      const s = this.step % 16, bar = Math.floor(this.step / 16) % 4, r = tr.root + [0, 2, 4, 5, 7, 9, 11][PROG[bar] % 7];
+      if (s % 4 === 0) this.kick(this.next);
+      if (s % 2 === 1) this.hat(this.next);
+      if (s === 0) tr.scale.forEach(i => this.tone(hz(r + i), this.next, sp * 15, 'triangle', 0.07));
+      if (s % 4 === 2) this.tone(hz(r - 12), this.next, sp * 2, 'sawtooth', 0.12);
+      if ([3, 6, 10, 13].includes(s)) this.tone(hz(r + 12 + tr.scale[(this.step * 7) % 4]), this.next, sp * 2, 'sine', 0.09);
+      this.next += sp; this.step++;
+    }
+  }
+  stop() { clearInterval(this.timer); }
+  levels() { this.an.getByteFrequencyData(this.data); this.an.getByteTimeDomainData(this.wave); return this; }
+}
+
+function Viz({ engine, playing }) {
+  const ref = useRef();
+  useEffect(() => {
+    const cv = ref.current, g = cv.getContext('2d'); cv.width = cv.height = 1640; let id;
+    const draw = () => {
+      g.clearRect(0, 0, 1640, 1640); g.save(); g.translate(820, 820);
+      const d = engine.current && playing ? engine.current.levels() : null, N = 120;
+      for (let i = 0; i < N; i++) {
+        const j = i < N / 2 ? i : N - i, v = d ? Math.min(1, 0.55 * d.data[2 + j % 48] / 255 + 2.2 * Math.abs(d.wave[i * 4] - 128) / 128) : 0.04 + 0.03 * Math.sin(performance.now() / 600 + i / 4);
+        const a = i / N * Math.PI * 2 + performance.now() / 9000, r0 = 470, len = 20 + v * 290;
+        g.strokeStyle = `rgba(255,255,255,${0.35 + v * 0.65})`; g.lineWidth = 7; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); g.lineTo(Math.cos(a) * (r0 + len), Math.sin(a) * (r0 + len)); g.stroke();
+      }
+      g.restore(); id = requestAnimationFrame(draw);
+    };
+    draw(); return () => cancelAnimationFrame(id);
+  }, [playing]);
+  return <canvas id="viz" ref={ref} />;
+}
+
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+function App() {
+  const [idx, setIdx] = useState(0), [playing, setPlaying] = useState(false), [pos, setPos] = useState(0);
+  const engine = useRef(null), vinyl = useRef(), spin = useRef(), tr = TRACKS[idx];
+  useEffect(() => {
+    spin.current = gsap.to(vinyl.current, { rotation: 360, duration: 3, repeat: -1, ease: 'none', paused: true });
+    gsap.from('.vinyl', { scale: 0.3, rotation: -200, opacity: 0, duration: 1.6, ease: 'expo.out' });
+    gsap.from('.side > *, nav > *', { x: 60, opacity: 0, stagger: 0.07, duration: 1, ease: 'expo.out', delay: 0.3 });
+    const cur = document.getElementById('cur');
+    addEventListener('mousemove', e => gsap.to(cur, { left: e.clientX, top: e.clientY, duration: 0.25 }));
+  }, []);
+  useEffect(() => {
+    document.documentElement.style.setProperty('--c1', tr.c1); document.documentElement.style.setProperty('--c2', tr.c2);
+    gsap.fromTo('h1 .ch', { yPercent: 100, opacity: 0, rotate: 10 }, { yPercent: 0, opacity: 1, rotate: 0, stagger: 0.03, duration: 0.8, ease: 'expo.out' });
+    setPos(0);
+  }, [idx]);
+  useEffect(() => {
+    if (!playing) return;
+    const id = setInterval(() => setPos(p => { if (p + 0.25 >= tr.len) { go(1); return 0; } return p + 0.25; }), 250);
+    return () => clearInterval(id);
+  }, [playing, idx]);
+  function start(i) {
+    if (!engine.current) engine.current = new Engine();
+    engine.current.ctx.resume(); engine.current.play(TRACKS[i]);
+    spin.current.play(); gsap.to(spin.current, { timeScale: 1, duration: 0.8 }); setPlaying(true);
+  }
+  function toggle() {
+    if (playing) { engine.current.stop(); gsap.to(spin.current, { timeScale: 0, duration: 1.2, onComplete: () => spin.current.pause() }); setPlaying(false); }
+    else start(idx);
+  }
+  function go(d) { const i = (idx + d + TRACKS.length) % TRACKS.length; choose(i); }
+  function choose(i) {
+    gsap.fromTo(vinyl.current, { x: 0 }, { x: -60, yoyo: true, repeat: 1, duration: 0.25, ease: 'power2.in' });
+    setIdx(i); if (playing || engine.current) start(i);
+  }
+  return (
+    <>
+      <nav><div className="logo">echo.</div><div>Library · Radio · Search</div></nav>
+      <div className="deck">
+        <Viz engine={engine} playing={playing} />
+        <div className="vinyl" ref={vinyl}><div className="label"><i /></div></div>
+      </div>
+      <div className="side">
+        <div className="now">{playing ? 'Now playing' : 'Press play'} · {tr.bpm} BPM</div>
+        <h1>{tr.title.split(' ').map((w, wi) => <span key={idx + w + wi} style={{ display: 'inline-block', marginRight: '.25em' }}>{[...w].map((c, i) => <span className="ch" key={i}>{c}</span>)}</span>)}</h1>
+        <div className="artist">{tr.artist}</div>
+        <div className="bar"><i style={{ width: (pos / tr.len) * 100 + '%' }} /></div>
+        <div className="times"><span>{fmt(pos)}</span><span>{fmt(tr.len)}</span></div>
+        <div className="ctrl"><button onClick={() => go(-1)}><svg width="20" height="20" viewBox="0 0 20 20" fill="#fff"><rect x="3" y="4" width="2.5" height="12" /><path d="M17 4 L7 10 L17 16 Z" /></svg></button><button className="play" onClick={toggle}>{playing ? <svg width="26" height="26" viewBox="0 0 26 26"><rect x="5" y="4" width="5.5" height="18" rx="1.5" /><rect x="15.5" y="4" width="5.5" height="18" rx="1.5" /></svg> : <svg width="26" height="26" viewBox="0 0 26 26"><path d="M7 4 L22 13 L7 22 Z" /></svg>}</button><button onClick={() => go(1)}><svg width="20" height="20" viewBox="0 0 20 20" fill="#fff"><rect x="14.5" y="4" width="2.5" height="12" /><path d="M3 4 L13 10 L3 16 Z" /></svg></button></div>
+        <div className="list">{TRACKS.map((t, i) => (
+          <div key={t.title} className={'tr' + (i === idx ? ' on' : '')} onClick={() => choose(i)}>
+            <i className="sw" style={{ background: `linear-gradient(135deg,${t.c1},${t.c2})` }} />
+            <div><b>{t.title}</b><br /><span>{t.artist}</span></div>
+            {i === idx && playing ? <div className="eq"><i /><i /><i /></div> : <span>{fmt(t.len)}</span>}
+          </div>))}
+        </div>
+      </div>
+      <div className="hint">Demo project · React · Web Audio API · Canvas · GSAP. All music is generated live in the browser.</div>
+    </>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

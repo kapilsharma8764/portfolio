@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapil Sharma | Full-stack web developer (PHP, MERN, React)</title>
+<meta name="description" content="Kapil Sharma, full-stack web developer: PHP and MySQL, MERN, React, and animated websites with GSAP and Three.js.">
+<meta property="og:title" content="Kapil Sharma | Full-stack web developer">
+<meta property="og:description" content="Websites and web apps in PHP, MERN and React, with smooth animation.">
+<meta property="og:image" content="media/og-cover.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f1efe9;--ink:#141414;--mute:#6d6a63;--acc:#ff4f1f;--line:#14141418;--card:#fff}
+html.lenis{height:auto}
+body{background:var(--bg);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+em{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:400}
+.wrap{padding:0 48px}
+nav{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:4px;background:#141414e6;backdrop-filter:blur(10px);color:#fff;padding:6px;border-radius:40px;font-size:14px;font-weight:500}
+nav a{padding:10px 16px;border-radius:30px;transition:background .3s}
+nav a:hover{background:#ffffff1f}
+nav a.hire{background:var(--acc)}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:120px 48px 48px;position:relative}
+.status{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:500;border:1px solid var(--line);border-radius:30px;padding:8px 14px;width:max-content;background:var(--card)}
+.status i{width:8px;height:8px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 0 #16a34a66;animation:p 1.6s infinite}
+@keyframes p{70%{box-shadow:0 0 0 9px #16a34a00}}
+.hero h1{font-size:12.6vw;line-height:.86;letter-spacing:-.055em;font-weight:700;margin:26px 0 30px}
+.hero h1 .ln{display:block;overflow:hidden;padding-bottom:.04em}
+.hero h1 .ln > span{display:inline-block}
+.hero h1 em{color:var(--acc);letter-spacing:-.03em}
+.heroRow{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:40px;align-items:end;border-top:1px solid var(--line);padding-top:26px}
+.heroRow p{font-size:21px;line-height:1.45;max-width:520px}
+.heroRow small{display:block;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.heroRow b{font-size:17px;font-weight:500}
+#role{color:var(--acc);font-family:Consolas,monospace}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:40px;padding:16px 26px;font-weight:600;font-size:15px;transition:background .3s;border:0;cursor:pointer}
+.btn:hover{background:var(--acc)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:#fff}
+section{padding:120px 0}
+.sh{display:flex;justify-content:space-between;align-items:end;margin-bottom:46px;gap:30px}
+.sh h2{font-size:84px;letter-spacing:-.05em;line-height:.9;font-weight:700}
+.sh p{max-width:380px;color:var(--mute);line-height:1.6}
+.filters{display:flex;gap:8px;margin-bottom:28px;flex-wrap:wrap}
+.filters button{border:1px solid var(--line);background:transparent;border-radius:30px;padding:10px 18px;font:500 14px "Space Grotesk";cursor:pointer;color:var(--ink)}
+.filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:26px}
+.work{cursor:pointer}
+.work.wide{grid-column:span 2}
+.work .media{position:relative;aspect-ratio:16/10;border-radius:20px;overflow:hidden;background:#ddd}
+.work.wide .media{aspect-ratio:21/9}
+.work img,.work video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1s cubic-bezier(.2,.7,.2,1),opacity .4s}
+.work video{opacity:0}
+.work:hover video{opacity:1}
+.work:hover img,.work:hover video{transform:scale(1.03)}
+.work .chip{position:absolute;top:16px;left:16px;z-index:2;background:#fff;border-radius:30px;padding:7px 12px;font-size:12px;font-weight:600}
+.work .live{position:absolute;top:16px;right:16px;z-index:2;background:var(--acc);color:#fff;border-radius:30px;padding:7px 12px;font-size:12px;font-weight:600}
+.work .meta{display:flex;justify-content:space-between;align-items:baseline;padding:18px 4px 0;gap:20px}
+.work h3{font-size:28px;letter-spacing:-.03em;font-weight:600}
+.work .meta span{color:var(--mute);font-size:14px;text-align:right}
+.work.hide{display:none}
+.note{color:var(--mute);font-size:14px;margin-top:30px}
+.services{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.services div{background:var(--bg);padding:34px 28px;min-height:280px;display:flex;flex-direction:column;transition:background .4s,color .4s}
+.services div:hover{background:var(--ink);color:#fff}
+.services b{font-family:Consolas,monospace;color:var(--acc);font-size:13px}
+.services h4{font-size:26px;letter-spacing:-.03em;margin:auto 0 10px;font-weight:600}
+.services p{color:var(--mute);line-height:1.55;font-size:15px}
+.services div:hover p{color:#bbb}
+.marq{overflow:hidden;white-space:nowrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:26px 0;font-size:54px;font-weight:600;letter-spacing:-.03em}
+.marq .t{display:inline-block}
+.marq span{margin:0 28px}
+.marq i{color:var(--acc);font-style:normal}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
+.step{border-top:2px solid var(--ink);padding-top:22px}
+.step b{font-size:14px;color:var(--mute)}
+.step h4{font-size:24px;margin:16px 0 10px;font-weight:600;letter-spacing:-.02em}
+.step p{color:var(--mute);line-height:1.6}
+.cta{background:var(--ink);color:#fff;border-radius:32px;margin:0 20px;padding:110px 48px;text-align:center;position:relative;overflow:hidden}
+.cta h2{font-size:9vw;line-height:.88;letter-spacing:-.055em;font-weight:700}
+.cta h2 em{color:var(--acc)}
+.cta p{color:#aaa;font-size:19px;margin:26px auto 36px;max-width:560px;line-height:1.5}
+.cta .btn{background:var(--acc);font-size:17px;padding:20px 34px}
+.cta .btn:hover{background:#fff;color:var(--ink)}
+footer{display:flex;justify-content:space-between;padding:34px 48px;color:var(--mute);font-size:14px}
+.modal{position:fixed;inset:0;z-index:80;background:#141414d9;backdrop-filter:blur(8px);display:none;place-items:center;padding:30px}
+.modal.open{display:grid}
+.box{background:var(--bg);border-radius:24px;max-width:1100px;width:100%;overflow:hidden;display:grid;grid-template-columns:1.6fr 1fr}
+.box video{width:100%;height:100%;object-fit:cover;background:#000;display:block}
+.box .txt{padding:34px;display:flex;flex-direction:column;gap:16px}
+.box h3{font-size:34px;letter-spacing:-.03em;line-height:1}
+.box p{color:var(--mute);line-height:1.6}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:12px;font-weight:600;background:var(--card);border-radius:20px;padding:6px 10px}
+.box .acts{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap}
+.x{position:absolute;top:24px;right:30px;color:#fff;background:transparent;border:1px solid #fff6;border-radius:30px;padding:10px 16px;font:500 14px "Space Grotesk";cursor:pointer}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.work.wide{grid-column:auto}.work.wide .media{aspect-ratio:16/10}.heroRow,.services,.steps{grid-template-columns:1fr}.box{grid-template-columns:1fr}.sh{flex-direction:column;align-items:start}.sh h2{font-size:56px}.wrap,.hero{padding-left:20px;padding-right:20px}nav{font-size:12px}nav a{padding:9px 10px}}
+</style>
+</head>
+<body>
+<nav><a href="#work">Work</a><a href="#services">Services</a><a href="#process">Process</a><a class="hire" href="https://www.freelancer.in/u/kapils415" target="_blank" rel="noopener">Hire me ↗</a></nav>
+
+<header class="hero">
+  <span class="status"><i></i>Available for new projects</span>
+  <h1><span class="ln"><span>Kapil Sharma</span></span><span class="ln"><span>builds <em>web</em> that moves.</span></span></h1>
+  <div class="heroRow">
+    <p>Full-stack web developer. I build fast websites and web apps in <span id="role">PHP + MySQL</span>, with clean code and smooth animation.</p>
+    <div><small>Based in</small><b>India · <span id="clock">--:--</span> IST</b></div>
+    <div style="text-align:right"><a class="btn" href="#work">See my work ↓</a></div>
+  </div>
+</header>
+
+<section id="work"><div class="wrap">
+  <div class="sh"><h2>Selected<br><em>work</em></h2><p>Nine demo projects. Hover a card to see it move, click it for the details and a live demo where there is one.</p></div>
+  <div class="filters" id="filters"><button class="on" data-f="all">All</button><button data-f="php">PHP + MySQL</button><button data-f="mern">MERN</button><button data-f="react">React</button></div>
+  <div class="grid" id="grid"></div>
+  <p class="note">These are demo projects I built to show my skills; the brands in them are made up.</p>
+</div></section>
+
+<div class="marq"><div class="t" id="marq"></div></div>
+
+<section id="services"><div class="wrap">
+  <div class="sh"><h2>What I<br><em>do</em></h2><p>From a one-page landing site to a full web app with a database and admin panel.</p></div>
+  <div class="services">
+    <div><b>01</b><h4>Websites</h4><p>Business, restaurant and real estate sites that load fast, rank on Google and look good on phones.</p></div>
+    <div><b>02</b><h4>Web apps</h4><p>Dashboards, booking systems, job boards and stores with PHP + MySQL or MongoDB, Express, React and Node.</p></div>
+    <div><b>03</b><h4>Animated landing pages</h4><p>Scroll animation, 3D and micro-interactions with GSAP and Three.js, without making the site slow.</p></div>
+    <div><b>04</b><h4>Fixes &amp; updates</h4><p>Bugs, speed problems, new features or a redesign of a site you already have.</p></div>
+  </div>
+</div></section>
+
+<section id="process" style="padding-top:0"><div class="wrap">
+  <div class="sh"><h2>How I<br><em>work</em></h2><p>Clear steps, regular updates, and nothing ships until you are happy with it.</p></div>
+  <div class="steps">
+    <div class="step"><b>01</b><h4>Understand</h4><p>We agree on the pages, features, deadline and budget before I write any code.</p></div>
+    <div class="step"><b>02</b><h4>Design</h4><p>You see the layout and style first, and we adjust it until it feels right.</p></div>
+    <div class="step"><b>03</b><h4>Build</h4><p>I build it and share a live preview link so you can test it as it grows.</p></div>
+    <div class="step"><b>04</b><h4>Launch</h4><p>I put it online, hand over the code, and fix anything that comes up after launch.</p></div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="cta">
+  <h2>Have a project?<br><em>Let's build it.</em></h2>
+  <p>Send me the details on Freelancer and I will reply with a plan, a timeline and a price.</p>
+  <a class="btn" href="https://www.freelancer.in/u/kapils415" target="_blank" rel="noopener">Hire me on Freelancer ↗</a>
+</div></section>
+
+<footer><span>© 2026 Kapil Sharma</span><span>Built with HTML, CSS, GSAP and Lenis</span></footer>
+
+<div class="modal" id="modal"><button class="x" id="x">Close ✕</button><div class="box" id="box"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+const WORK = [
+  { f: '09-terravia-real-estate-php', t: 'Terravia', s: 'Real estate developer website', k: 'php', tags: ['PHP', 'MySQL', 'GSAP', 'Apartment finder'], wide: true,
+    d: 'A clean site for a property developer: project carousel with filters, an apartment finder that searches flats in MySQL by bedrooms, budget and floor, and enquiry forms saved to the database.' },
+  { f: '06-aurum-watch-react', t: 'Aurum', s: '3D product page', k: 'react', tags: ['React', 'Three.js', 'GSAP'], demo: 'demos/aurum/',
+    d: 'A watch modelled in Three.js that shows the real time. Scrolling turns it and takes it apart layer by layer; the finish picker recolours the metal and strap.' },
+  { f: '04-nova-summit-tickets-mern', t: 'Nova Summit', s: 'Event ticketing', k: 'mern', tags: ['MongoDB', 'Express', 'React', 'Node', 'Three.js'],
+    d: 'Conference site with a 3D particle globe, live countdown, scroll-drawn agenda, and a checkout that updates seats in MongoDB in one atomic step.' },
+  { f: '05-flowboard-kanban-mern', t: 'Flowboard', s: 'Drag-and-drop task board', k: 'mern', tags: ['MongoDB', 'Express', 'React', 'Node', 'GSAP Flip'],
+    d: 'Kanban board with drag-and-drop between columns, smooth Flip animations, progress rings and confetti. Every move is saved through a REST API.' },
+  { f: '02-maison-ember-restaurant-php', t: 'Maison Ember', s: 'Restaurant + table booking', k: 'php', tags: ['PHP', 'MySQL', 'GSAP', 'Canvas'],
+    d: 'Restaurant site with a self-drawing logo, canvas sparks, a pinned menu and a booking form that checks free seats inside a database transaction.' },
+  { f: '07-echo-music-player-react', t: 'Echo', s: 'Music player', k: 'react', tags: ['React', 'Web Audio API', 'Canvas'], demo: 'demos/echo/',
+    d: 'Music player where the music is generated live in the browser, with a circular visualiser that reacts to it and a colour theme for each track.' },
+  { f: '03-kinetic-job-board-php', t: 'Kinetic', s: 'Job board', k: 'php', tags: ['PHP', 'MySQL', 'REST API', 'GSAP'],
+    d: 'Job board with a scrambling headline, counters, and job cards loaded from a PHP API that rearrange smoothly when you filter or search.' },
+  { f: '08-lumen-studio-react', t: 'Lumen', s: 'Design studio website', k: 'react', tags: ['React', 'GSAP', 'ScrollTrigger'], demo: 'demos/lumen/',
+    d: 'Studio site with a percent loader, sideways-scrolling work section, custom cursor, magnetic button and curtain page transitions.' },
+  { f: '01-verdant-plant-shop-php', t: 'Verdant', s: 'Plant shop', k: 'php', tags: ['PHP', 'MySQL', 'GSAP', 'E-commerce'],
+    d: 'Online plant shop with a loading counter, letter-by-letter headline, pinned product rail from MySQL and a cart that updates without reloading.' },
+];
+const STACK = { php: 'PHP + MySQL', mern: 'MERN', react: 'React' };
+const grid = document.getElementById('grid');
+grid.innerHTML = WORK.map((w, i) => `
+  <article class="work${w.wide ? ' wide' : ''}" data-k="${w.k}" data-i="${i}">
+    <div class="media"><span class="chip">${STACK[w.k]}</span>${w.demo ? '<span class="live">Live demo</span>' : ''}
+      <img src="media/${w.f}.jpg" alt="${w.t}: ${w.s}" loading="lazy"><video src="media/${w.f}.mp4" muted loop playsinline preload="none"></video></div>
+    <div class="meta"><h3>${w.t}</h3><span>${w.s}</span></div>
+  </article>`).join('');
+grid.querySelectorAll('.work').forEach(c => { const v = c.querySelector('video');
+  c.onmouseenter = () => v.play().catch(() => {}); c.onmouseleave = () => v.pause();
+  c.onclick = () => openWork(WORK[c.dataset.i]); });
+
+// modal with the full preview and links
+const modal = document.getElementById('modal'), box = document.getElementById('box');
+function openWork(w) {
+  box.innerHTML = `<video src="media/${w.f}.mp4" autoplay muted loop playsinline></video>
+    <div class="txt"><small style="color:#6d6a63">${STACK[w.k]} · Demo project</small><h3>${w.t}</h3><b>${w.s}</b><p>${w.d}</p>
+    <div class="tags">${w.tags.map(t => `<span>${t}</span>`).join('')}</div>
+    <div class="acts">${w.demo ? `<a class="btn" href="${w.demo}" target="_blank" rel="noopener">Open live demo ↗</a>` : ''}<a class="btn ghost" href="https://www.freelancer.in/u/kapils415" target="_blank" rel="noopener">Hire me for this</a></div></div>`;
+  modal.classList.add('open'); lenis.stop();
+  gsap.fromTo(box, { y: 60, opacity: 0, scale: .96 }, { y: 0, opacity: 1, scale: 1, duration: .6, ease: 'expo.out' });
+}
+function closeWork() { modal.classList.remove('open'); box.innerHTML = ''; lenis.start(); }
+document.getElementById('x').onclick = closeWork; modal.onclick = e => { if (e.target === modal) closeWork(); };
+addEventListener('keydown', e => e.key === 'Escape' && closeWork());
+
+// filters
+document.querySelectorAll('#filters button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('on', x === b));
+  const cards = [...grid.children];
+  gsap.to(cards, { opacity: 0, y: 20, duration: .2, onComplete: () => {
+    cards.forEach(c => c.classList.toggle('hide', b.dataset.f !== 'all' && c.dataset.k !== b.dataset.f));
+    gsap.fromTo(cards.filter(c => !c.classList.contains('hide')), { opacity: 0, y: 30 }, { opacity: 1, y: 0, stagger: .06, duration: .6, ease: 'expo.out' });
+    ScrollTrigger.refresh();
+  } });
+});
+
+// marquee of skills
+const skills = ['PHP', 'MySQL', 'Laravel', 'JavaScript', 'React', 'Node.js', 'Express', 'MongoDB', 'GSAP', 'Three.js', 'HTML5', 'CSS', 'REST APIs', 'WordPress'];
+document.getElementById('marq').innerHTML = [0, 1].map(() => skills.map(s => `<span>${s}</span><i>✦</i>`).join('')).join('');
+gsap.to('#marq', { xPercent: -50, duration: 30, ease: 'none', repeat: -1 });
+
+// smooth scroll + motion
+gsap.registerPlugin(ScrollTrigger);
+const lenis = new Lenis(); lenis.on('scroll', ScrollTrigger.update);
+gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
+document.querySelectorAll('a[href^="#"]').forEach(a => a.onclick = e => { e.preventDefault(); lenis.scrollTo(a.getAttribute('href')); });
+gsap.timeline()
+  .from('.hero h1 .ln > span', { yPercent: 110, duration: 1.2, stagger: .12, ease: 'expo.out' })
+  .from('.status, .heroRow > *, nav', { y: 24, opacity: 0, stagger: .08, duration: .9 }, .3);
+gsap.utils.toArray('.work').forEach(w => gsap.from(w, { y: 80, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: w, start: 'top 90%' } }));
+gsap.utils.toArray('.sh h2, .services div, .step').forEach(el => gsap.from(el, { y: 50, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
+gsap.from('.cta h2', { scale: .9, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.cta', start: 'top 75%' } });
+
+// rotating stack in the intro + local clock
+const roles = ['PHP + MySQL', 'MERN stack', 'React', 'GSAP animation', 'Three.js'], el = document.getElementById('role'); let ri = 0;
+setInterval(() => { ri = (ri + 1) % roles.length; gsap.to(el, { opacity: 0, y: -8, duration: .25, onComplete: () => { el.textContent = roles[ri]; gsap.fromTo(el, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .3 }); } }); }, 2200);
+const clock = () => document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
+clock(); setInterval(clock, 30000);
+</script>
+</body>
+</html>

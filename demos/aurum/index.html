@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurum Meridian | Automatic watch</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0d0b09;--ink:#f3ead9;--gold:#d8b26a;--mute:#9a8f7c;--line:#f3ead91c}
+html.lenis{height:auto}
+body{background:radial-gradient(ellipse at 70% 30%,#2a2117 0%,var(--bg) 60%) fixed;color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif;overflow-x:hidden}
+#gl{position:fixed;inset:0;z-index:1;pointer-events:none}
+#root{position:relative;z-index:2}
+.serif{font-family:"Didot","Bodoni MT",Georgia,serif;font-weight:400}
+nav{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:26px 56px;z-index:20;mix-blend-mode:difference}
+.logo{letter-spacing:10px;font-size:20px}
+nav .links{display:flex;gap:34px;font-size:13px;letter-spacing:3px;text-transform:uppercase}
+.bag{font-size:13px;letter-spacing:3px;text-transform:uppercase}
+.bag b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#000;margin-left:8px;font-size:12px}
+.panel{min-height:100vh;display:flex;align-items:center;padding:0 56px}
+.panel.r{justify-content:flex-end}
+.copy{max-width:470px}
+.k{color:var(--gold);letter-spacing:5px;font-size:12px;text-transform:uppercase}
+.hero h1{font-size:150px;line-height:.9;letter-spacing:-4px;margin:20px 0}
+.hero h1 .l{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 .l span{display:block}
+.copy h2{font-size:72px;line-height:1;letter-spacing:-2px;margin:18px 0 22px}
+.copy p{color:var(--mute);font-size:18px;line-height:1.7}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);margin-top:30px;border:1px solid var(--line)}
+.specs div{background:var(--bg);padding:20px}
+.specs b{display:block;font-size:34px}
+.specs span{font-size:12px;letter-spacing:2px;color:var(--mute);text-transform:uppercase}
+.swatches{display:flex;gap:14px;margin:28px 0}
+.sw{display:flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;border:1px solid var(--line);border-radius:40px;cursor:pointer;background:transparent;color:var(--ink);font-size:14px}
+.sw i{width:26px;height:26px;border-radius:50%;display:block}
+.sw.on{border-color:var(--gold);background:#d8b26a14}
+.price{font-size:54px;margin:8px 0 26px}
+.buy{background:var(--gold);color:#1a140b;border:0;padding:18px 34px;font-size:14px;letter-spacing:3px;text-transform:uppercase;cursor:pointer;font-weight:700;position:relative;overflow:hidden}
+.buy span{position:relative;z-index:1}
+.buy::after{content:"";position:absolute;inset:0;background:var(--ink);transform:translateY(101%);transition:transform .45s cubic-bezier(.7,0,.2,1)}
+.buy:hover::after{transform:none}
+.scrollhint{position:absolute;bottom:34px;left:56px;font-size:12px;letter-spacing:3px;color:var(--mute);text-transform:uppercase}
+.line{display:block;width:1px;height:50px;background:var(--gold);margin-top:10px;transform-origin:top;animation:drop 1.8s infinite}
+@keyframes drop{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--ink);color:#000;padding:14px 22px;font-size:14px;z-index:30}
+.progress{position:fixed;right:30px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;z-index:20}
+.progress i{width:6px;height:6px;border-radius:50%;background:var(--line);display:block;transition:all .3s}
+.progress i.on{background:var(--gold);height:26px;border-radius:4px}
+footer{padding:50px 56px;border-top:1px solid var(--line);color:var(--mute);display:flex;justify-content:space-between;font-size:14px;background:var(--bg)}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.25.6/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+
+<!-- The watch is built in Three.js from primitives. Scroll drives the camera and an exploded view. -->
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+gsap.registerPlugin(ScrollTrigger);
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+camera.position.set(0, 0, 9);
+const key = new THREE.DirectionalLight('#ffe2b0', 2.2); key.position.set(4, 5, 6); scene.add(key);
+
+const metal = new THREE.MeshStandardMaterial({ color: '#d8b26a', metalness: 1, roughness: 0.22 });
+const dialMat = new THREE.MeshStandardMaterial({ color: '#14110d', metalness: 0.3, roughness: 0.55 });
+const strapMat = new THREE.MeshStandardMaterial({ color: '#3b2516', roughness: 0.75 });
+const handMat = new THREE.MeshStandardMaterial({ color: '#f3ead9', metalness: 0.8, roughness: 0.2 });
+
+const watch = new THREE.Group(); scene.add(watch);
+const caseBody = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.42, 96), metal); caseBody.rotation.x = Math.PI / 2;
+const back = new THREE.Mesh(new THREE.CylinderGeometry(1.32, 1.4, 0.16, 96), metal); back.rotation.x = Math.PI / 2; back.position.z = -0.27;
+const bezel = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.11, 32, 120), metal); bezel.position.z = 0.22;
+const dial = new THREE.Mesh(new THREE.CylinderGeometry(1.36, 1.36, 0.04, 96), dialMat); dial.rotation.x = Math.PI / 2; dial.position.z = 0.2;
+const glass = new THREE.Mesh(new THREE.CylinderGeometry(1.38, 1.38, 0.05, 96),
+  new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 0, roughness: 0.05, transparent: true, opacity: 0.12 }));
+glass.rotation.x = Math.PI / 2; glass.position.z = 0.3;
+const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.26, 32), metal); crown.rotation.z = Math.PI / 2; crown.position.x = 1.62;
+const dialGroup = new THREE.Group(); dialGroup.add(dial);
+for (let i = 0; i < 12; i++) {           // hour markers
+  const a = (i / 12) * Math.PI * 2, big = i % 3 === 0;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(big ? 0.09 : 0.05, big ? 0.3 : 0.18, 0.04), metal);
+  m.position.set(Math.sin(a) * 1.1, Math.cos(a) * 1.1, 0.24); m.rotation.z = -a; dialGroup.add(m);
+}
+function hand(len, w, z) { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(w, len, 0.03), handMat); m.position.y = len / 2 - 0.12; g.add(m); g.position.z = z; dialGroup.add(g); return g; }
+const hH = hand(0.75, 0.08, 0.26), mH = hand(1.05, 0.055, 0.28), sH = hand(1.15, 0.02, 0.3);
+sH.children[0].material = new THREE.MeshStandardMaterial({ color: '#d8b26a', metalness: 1, roughness: 0.2 });
+const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 24), metal); pin.rotation.x = Math.PI / 2; pin.position.z = 0.31; dialGroup.add(pin);
+const strapTop = new THREE.Mesh(new THREE.BoxGeometry(1.25, 2.4, 0.18), strapMat); strapTop.position.set(0, 2.45, -0.08);
+const strapBot = strapTop.clone(); strapBot.position.y = -2.45;
+watch.add(caseBody, back, bezel, dialGroup, glass, crown, strapTop, strapBot);
+
+function size() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+size(); addEventListener('resize', size);
+
+// variant picker from React
+const variants = { gold: ['#d8b26a', '#3b2516', '#14110d'], steel: ['#c9ced6', '#1d2430', '#0e2238'], onyx: ['#2b2b2e', '#111111', '#050505'] };
+addEventListener('variant', e => {
+  const [m, s, d] = variants[e.detail];
+  [[metal.color, m], [strapMat.color, s], [dialMat.color, d]].forEach(([c, hex]) => { const t = new THREE.Color(hex); gsap.to(c, { r: t.r, g: t.g, b: t.b, duration: 0.9, ease: 'power2.inOut' }); });
+  gsap.fromTo(watch.rotation, { y: watch.rotation.y }, { y: '+=' + Math.PI * 2, duration: 1.4, ease: 'expo.inOut' });
+});
+
+// scroll story: hero (right) -> side view of crown (left) -> exploded (right) -> buy (left, front)
+watch.position.x = 1.9; watch.rotation.set(-0.25, -0.45, 0.12);
+gsap.from(watch.scale, { x: 0.6, y: 0.6, z: 0.6, duration: 2, ease: 'expo.out' });
+gsap.from(watch.rotation, { y: -3, duration: 2.4, ease: 'expo.out' });
+const tl = gsap.timeline({ scrollTrigger: { trigger: '#root', start: 'top top', end: 'bottom bottom', scrub: 1.2 } });
+tl.to(watch.position, { x: -2.1, duration: 1 }, 0).to(watch.rotation, { x: 0.1, y: 1.15, z: 0, duration: 1 }, 0)
+  .to(watch.position, { x: 2.0, duration: 1 }, 1).to(watch.rotation, { x: -0.55, y: -0.7, z: 0.2, duration: 1 }, 1)
+  .to(bezel.position, { z: 1.4, duration: 1 }, 1).to(glass.position, { z: 1.0, duration: 1 }, 1).to(dialGroup.position, { z: 0.55, duration: 1 }, 1)
+  .to(back.position, { z: -1.2, duration: 1 }, 1).to(crown.position, { x: 2.5, duration: 1 }, 1)
+  .to([strapTop.position, strapBot.position], { z: -0.9, duration: 1 }, 1)
+  .to(bezel.position, { z: 0.22, duration: 1 }, 2).to(glass.position, { z: 0.3, duration: 1 }, 2).to(dialGroup.position, { z: 0, duration: 1 }, 2)
+  .to(back.position, { z: -0.27, duration: 1 }, 2).to(crown.position, { x: 1.62, duration: 1 }, 2).to([strapTop.position, strapBot.position], { z: -0.08, duration: 1 }, 2)
+  .to(watch.position, { x: 1.9, duration: 1 }, 2).to(watch.rotation, { x: -0.15, y: -0.3, z: 0.05, duration: 1 }, 2)
+  .to(watch.position, { x: 1.9, duration: 0.6 }, 3);
+const mouse = { x: 0, y: 0 };
+addEventListener('mousemove', e => { mouse.x = e.clientX / innerWidth - 0.5; mouse.y = e.clientY / innerHeight - 0.5; });
+const tilt = new THREE.Group(); scene.remove(watch); tilt.add(watch); scene.add(tilt);
+renderer.setAnimationLoop(() => {
+  const d = new Date(), s = d.getSeconds() + d.getMilliseconds() / 1000, m = d.getMinutes() + s / 60, h = (d.getHours() % 12) + m / 60;
+  sH.rotation.z = -s / 60 * Math.PI * 2; mH.rotation.z = -m / 60 * Math.PI * 2; hH.rotation.z = -h / 12 * Math.PI * 2;
+  tilt.rotation.y += (mouse.x * 0.35 - tilt.rotation.y) * 0.05; tilt.rotation.x += (mouse.y * 0.25 - tilt.rotation.x) * 0.05;
+  renderer.render(scene, camera);
+});
+</script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect } = React;
+const VARIANTS = [['gold', 'Gold & cognac', '#d8b26a', 289000], ['steel', 'Steel & navy', '#c9ced6', 214000], ['onyx', 'Onyx black', '#2b2b2e', 236000]];
+const inr = n => '₹' + n.toLocaleString('en-IN');
+
+function App() {
+  const [v, setV] = useState('gold'), [bag, setBag] = useState(0), [toast, setToast] = useState(''), [sec, setSec] = useState(0);
+  const cur = VARIANTS.find(x => x[0] === v);
+  useEffect(() => {
+    const lenis = new Lenis(); lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
+    gsap.from('.hero h1 .l span', { yPercent: 110, duration: 1.4, stagger: 0.12, ease: 'expo.out', delay: 0.3 });
+    gsap.from('.hero .k, .hero p, .scrollhint, nav > *', { opacity: 0, y: 20, stagger: 0.08, duration: 1, delay: 0.8 });
+    gsap.utils.toArray('.panel:not(.hero) .copy').forEach(c => gsap.from(c.children, { y: 60, opacity: 0, stagger: 0.1, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: c, start: 'top 75%' } }));
+    gsap.utils.toArray('.specs b').forEach(b => { const o = { v: 0 }; gsap.to(o, { v: +b.dataset.to, duration: 1.6, ease: 'power2.out', scrollTrigger: { trigger: b, start: 'top 85%' }, onUpdate: () => { b.textContent = Math.round(o.v) + b.dataset.u; } }); });
+    gsap.utils.toArray('.panel').forEach((p, i) => ScrollTrigger.create({ trigger: p, start: 'top center', end: 'bottom center', onToggle: s => s.isActive && setSec(i) }));
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+  }, []);
+  function pick(id) { setV(id); dispatchEvent(new CustomEvent('variant', { detail: id })); }
+  function add() { setBag(b => b + 1); setToast(`Meridian, ${cur[1]}, added to your bag`); gsap.fromTo('.bag b', { scale: 1.8 }, { scale: 1, duration: 0.6, ease: 'back.out(3)' }); setTimeout(() => setToast(''), 2200); }
+  return (
+    <>
+      <nav><div className="logo serif">AURUM</div><div className="links"><span>Collection</span><span>Atelier</span><span>Stores</span></div><div className="bag">Bag<b>{bag}</b></div></nav>
+      <div className="progress">{[0, 1, 2, 3].map(i => <i key={i} className={sec === i ? 'on' : ''} />)}</div>
+      <section className="panel hero"><div className="copy" style={{ maxWidth: 760 }}>
+        <div className="k">The Meridian · Automatic · 40 mm</div>
+        <h1 className="serif"><span className="l"><span>Time,</span></span><span className="l"><span><em>kept</em> well.</span></span></h1>
+        <p style={{ maxWidth: 420 }}>A hand-finished automatic watch with a 72-hour reserve. The hands on this page show the real time where you are.</p>
+      </div><div className="scrollhint">Scroll to explore<i className="line" /></div></section>
+      <section className="panel r"><div className="copy">
+        <div className="k">01 · The case</div><h2 className="serif">Turned from a single bar.</h2>
+        <p>Brushed sides, a polished bevel and a crown that sits flush against the wrist. Water resistant to 100 metres.</p>
+        <div className="specs"><div><b data-to="40" data-u=" mm">40 mm</b><span>Case width</span></div><div><b data-to="11" data-u=" mm">11 mm</b><span>Thickness</span></div><div><b data-to="100" data-u=" m">100 m</b><span>Water resistance</span></div><div><b data-to="72" data-u=" h">72 h</b><span>Power reserve</span></div></div>
+      </div></section>
+      <section className="panel"><div className="copy">
+        <div className="k">02 · Inside</div><h2 className="serif">Every part, in its place.</h2>
+        <p>Sapphire crystal, sunburst dial, 28,800 beats an hour. Scroll to take it apart and put it back together.</p>
+      </div></section>
+      <section className="panel"><div className="copy">
+        <div className="k">03 · Make it yours</div><h2 className="serif">Choose a finish.</h2>
+        <div className="swatches">{VARIANTS.map(([id, label, c]) => <button key={id} className={'sw' + (v === id ? ' on' : '')} onClick={() => pick(id)}><i style={{ background: c }} />{label}</button>)}</div>
+        <div className="price serif">{inr(cur[3])}</div>
+        <button className="buy" onClick={add}><span>Add to bag</span></button>
+      </div></section>
+      <footer><span>Aurum Meridian · Demo project</span><span>React · Three.js · GSAP ScrollTrigger · Lenis</span></footer>
+      {toast && <div className="toast">{toast}</div>}
+    </>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

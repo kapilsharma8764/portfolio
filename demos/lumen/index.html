@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen Studio | Brands with a pulse</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0e0e0e;--ink:#ecebe6;--acid:#e4ff3a;--mute:#7d7c78;--line:#ecebe61f}
+html.lenis{height:auto}
+body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif;overflow-x:hidden;cursor:none}
+a,button{cursor:none}
+.cur{position:fixed;top:0;left:0;width:12px;height:12px;border-radius:50%;background:var(--acid);pointer-events:none;z-index:100;transform:translate(-50%,-50%);display:grid;place-items:center;color:#000;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.loader{position:fixed;inset:0;background:var(--acid);color:#000;z-index:90;display:flex;align-items:flex-end;justify-content:space-between;padding:40px 48px}
+.loader b{font-size:220px;line-height:.8;font-weight:900;letter-spacing:-12px;font-variant-numeric:tabular-nums}
+.curtain{position:fixed;inset:0;background:var(--acid);z-index:80;visibility:hidden}
+nav{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:26px 48px;z-index:50;mix-blend-mode:difference;font-weight:700;font-size:15px}
+nav .links{display:flex;gap:30px}
+nav span{font-family:Consolas,monospace;text-transform:uppercase;letter-spacing:1px}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 48px 50px}
+.hero h1{font-size:13.5vw;line-height:.82;font-weight:900;letter-spacing:-.06em;text-transform:uppercase}
+.hero h1 .ln{display:block;overflow:hidden}
+.hero h1 .ln > span{display:inline-block}
+.hero h1 .acid{color:var(--acid);font-style:italic;font-family:Georgia,serif;font-weight:400;text-transform:none;letter-spacing:-.04em}
+.heroFoot{display:flex;justify-content:space-between;margin-top:34px;color:var(--mute);font-size:17px;max-width:100%}
+.heroFoot p{max-width:420px;line-height:1.55;color:var(--ink)}
+.hwrap{height:500vh;position:relative}
+.hpin{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center}
+.track{display:flex;gap:4vw;padding:0 48px;will-change:transform}
+.intro{flex:0 0 34vw;display:flex;flex-direction:column;justify-content:center}
+.intro h2{font-size:7vw;line-height:.9;letter-spacing:-.05em;text-transform:uppercase}
+.intro p{color:var(--mute);margin-top:20px;font-size:17px;line-height:1.6;max-width:360px}
+.proj{flex:0 0 52vw;height:72vh;position:relative}
+.proj .img{position:absolute;inset:0 0 70px 0;overflow:hidden;border-radius:6px}
+.proj .art{position:absolute;inset:-10% -15%;will-change:transform}
+.proj .meta{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;font-size:20px}
+.proj .meta b{font-size:34px;letter-spacing:-1px}
+.proj .meta span{color:var(--mute);font-family:Consolas,monospace;font-size:14px}
+.services{padding:140px 48px}
+.services h3{color:var(--mute);font-family:Consolas,monospace;font-size:14px;letter-spacing:2px;margin-bottom:30px}
+.row{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:30px 0;position:relative;overflow:hidden}
+.row:last-child{border-bottom:1px solid var(--line)}
+.row b{font-size:72px;letter-spacing:-3px;font-weight:800;position:relative;z-index:1;transition:transform .5s cubic-bezier(.2,.8,.2,1),color .3s}
+.row span{color:var(--mute);position:relative;z-index:1}
+.row::before{content:"";position:absolute;inset:0;background:var(--acid);transform:scaleY(0);transform-origin:bottom;transition:transform .45s cubic-bezier(.7,0,.2,1)}
+.row:hover::before{transform:scaleY(1)}
+.row:hover b{color:#000;transform:translateX(30px)}
+.row:hover span{color:#000}
+.contact{min-height:90vh;display:grid;place-items:center;text-align:center;padding:80px 48px}
+.contact h2{font-size:12vw;line-height:.85;letter-spacing:-.06em;text-transform:uppercase}
+.mag{display:inline-grid;place-items:center;width:210px;height:210px;border-radius:50%;background:var(--acid);color:#000;font-weight:800;font-size:18px;margin-top:40px;border:0}
+footer{display:flex;justify-content:space-between;padding:30px 48px;color:var(--mute);border-top:1px solid var(--line);font-size:14px}
+.case{min-height:100vh;padding:120px 48px 80px}
+.case .back{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:30px;padding:12px 22px;font-weight:700;margin-bottom:40px}
+.case h1{font-size:10vw;line-height:.85;letter-spacing:-.06em;text-transform:uppercase}
+.case .hero2{height:62vh;border-radius:6px;overflow:hidden;position:relative;margin:40px 0}
+.case .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.case .cols b{display:block;font-family:Consolas,monospace;color:var(--acid);font-size:13px;letter-spacing:2px;margin-bottom:12px}
+.case .cols p{font-size:19px;line-height:1.55;color:#c8c7c1}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.25.6/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useLayoutEffect, useRef } = React;
+gsap.registerPlugin(ScrollTrigger);
+
+// Project "images" are drawn with CSS so the demo needs no stock photos.
+const WORK = [
+  { id: 'halo', name: 'Halo Coffee', kind: 'Brand + packaging', year: '2026', art: 'radial-gradient(circle at 30% 40%,#ff8a3d 0 18%,transparent 19%),radial-gradient(circle at 68% 62%,#2d1b12 0 26%,transparent 27%),linear-gradient(135deg,#f4d8b8,#e9b98a)' },
+  { id: 'tidal', name: 'Tidal Bank', kind: 'Product design', year: '2026', art: 'repeating-linear-gradient(170deg,#0b3d91 0 40px,#1356c9 40px 80px,#4d8bff 80px 90px),#0b3d91' },
+  { id: 'verse', name: 'Verse Records', kind: 'Identity + web', year: '2025', art: 'conic-gradient(from 90deg at 50% 50%,#e4ff3a,#111 25%,#e4ff3a 50%,#111 75%,#e4ff3a)' },
+  { id: 'moss', name: 'Moss Living', kind: 'E-commerce', year: '2025', art: 'radial-gradient(ellipse at 50% 120%,#2f5d3a 0 40%,transparent 41%),radial-gradient(circle at 70% 30%,#f1f0e8 0 12%,transparent 13%),linear-gradient(#9cb89a,#cfdcc6)' },
+  { id: 'orbit', name: 'Orbit Health', kind: 'App + motion', year: '2024', art: 'radial-gradient(circle,#0e0e0e 0 20%,#ff4d6d 21% 22%,#0e0e0e 23% 40%,#ff4d6d 41% 42%,#0e0e0e 43% 60%,#ff4d6d 61% 62%,#1b1b1b 63%)' },
+];
+const GLYPHS = '!<>-_\\/[]{}—=+*^?#';
+
+function useScramble() {
+  return el => {
+    const to = el.dataset.t || (el.dataset.t = el.textContent); let f = 0;
+    clearInterval(el._s);
+    el._s = setInterval(() => { el.textContent = [...to].map((c, i) => i < f / 2 ? c : GLYPHS[Math.random() * GLYPHS.length | 0]).join(''); if (++f > to.length * 2) { clearInterval(el._s); el.textContent = to; } }, 30);
+  };
+}
+
+function Cursor() {
+  useEffect(() => {
+    const c = document.querySelector('.cur'), x = gsap.quickTo(c, 'x', { duration: 0.2 }), y = gsap.quickTo(c, 'y', { duration: 0.2 });
+    addEventListener('mousemove', e => { x(e.clientX); y(e.clientY); });
+    addEventListener('mouseover', e => {
+      const t = e.target.closest('[data-cursor]');
+      gsap.to(c, t ? { width: 110, height: 110, duration: 0.4, ease: 'expo.out' } : { width: 12, height: 12, duration: 0.4 });
+      c.textContent = t ? t.dataset.cursor : '';
+    });
+  }, []);
+  return <div className="cur" />;
+}
+
+function Home({ open }) {
+  const scramble = useScramble();
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.from('.hero h1 .ln > span', { yPercent: 110, duration: 1.3, stagger: 0.1, ease: 'expo.out', delay: window.__loaded ? 0.2 : 2.4 });
+      gsap.from('.heroFoot > *', { opacity: 0, y: 20, stagger: 0.1, delay: window.__loaded ? 0.5 : 2.8 });
+      const track = document.querySelector('.track');
+      const tw = gsap.to(track, { x: () => -(track.scrollWidth - innerWidth), ease: 'none', scrollTrigger: { trigger: '.hwrap', start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true } });
+      gsap.utils.toArray('.proj').forEach(p => {
+        gsap.fromTo(p.querySelector('.art'), { xPercent: -8 }, { xPercent: 8, ease: 'none', scrollTrigger: { trigger: p, containerAnimation: tw, start: 'left right', end: 'right left', scrub: true } });
+        gsap.from(p.querySelector('.img'), { clipPath: 'inset(0 0 0 100%)', ease: 'none', scrollTrigger: { trigger: p, containerAnimation: tw, start: 'left 95%', end: 'left 45%', scrub: true } });
+      });
+      gsap.from('.row', { y: 60, opacity: 0, stagger: 0.08, duration: 0.9, ease: 'expo.out', scrollTrigger: { trigger: '.services', start: 'top 70%' } });
+      gsap.from('.contact h2', { yPercent: 40, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.contact', start: 'top 70%' } });
+      const m = document.querySelector('.mag');
+      m.onmousemove = e => { const r = m.getBoundingClientRect(); gsap.to(m, { x: (e.clientX - r.left - r.width / 2) * 0.4, y: (e.clientY - r.top - r.height / 2) * 0.4, duration: 0.4 }); };
+      m.onmouseleave = () => gsap.to(m, { x: 0, y: 0, duration: 0.8, ease: 'elastic.out(1,0.4)' });
+    });
+    return () => ctx.revert();
+  }, []);
+  return (
+    <>
+      <header className="hero">
+        <h1><span className="ln"><span>Brands</span></span><span className="ln"><span>with a <i className="acid">pulse.</i></span></span></h1>
+        <div className="heroFoot"><p>Lumen is a small design and development studio. We make identities, websites and products that move.</p><span>Scroll ↓</span></div>
+      </header>
+      <section className="hwrap"><div className="hpin"><div className="track">
+        <div className="intro"><h2>Selected work</h2><p>Five recent projects. Drag your eyes sideways, the page scrolls for you.</p></div>
+        {WORK.map((w, i) => (
+          <article className="proj" key={w.id} data-cursor="View" onClick={() => open(w)}>
+            <div className="img"><div className="art" style={{ background: w.art }} /></div>
+            <div className="meta"><b>{String(i + 1).padStart(2, '0')} — {w.name}</b><span>{w.kind} · {w.year}</span></div>
+          </article>))}
+      </div></div></section>
+      <section className="services"><h3>// WHAT WE DO</h3>
+        {[['Brand identity', 'Logo, type, voice'], ['Websites', 'Design + development'], ['Product design', 'Apps & dashboards'], ['Motion', 'Interaction & 3D']].map(([a, b]) =>
+          <div className="row" key={a} onMouseEnter={e => scramble(e.currentTarget.querySelector('span'))}><b>{a}</b><span>{b}</span></div>)}
+      </section>
+      <section className="contact"><div><h2>Got an idea?</h2><button className="mag" data-cursor="Hi!">Let's talk →</button></div></section>
+    </>
+  );
+}
+
+function Case({ w, back }) {
+  useLayoutEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.from('.case h1', { yPercent: 60, opacity: 0, duration: 1.1, ease: 'expo.out', delay: 0.5 });
+      gsap.from('.case .hero2', { clipPath: 'inset(100% 0 0 0)', duration: 1.4, ease: 'expo.inOut', delay: 0.4 });
+      gsap.from('.case .cols > div', { y: 40, opacity: 0, stagger: 0.1, delay: 0.9 });
+    });
+    return () => ctx.revert();
+  }, []);
+  return (
+    <section className="case">
+      <button className="back" onClick={back} data-cursor="Back">← All work</button>
+      <h1>{w.name}</h1>
+      <div className="hero2"><div style={{ position: 'absolute', inset: 0, background: w.art }} /></div>
+      <div className="cols">
+        <div><b>THE BRIEF</b><p>Make {w.name} feel premium without losing warmth, and launch in eight weeks.</p></div>
+        <div><b>WHAT WE DID</b><p>{w.kind}. Strategy workshop, visual system, and a fast site with motion that guides the eye.</p></div>
+        <div><b>STACK</b><p>React, GSAP, a headless CMS and a component library the client's team can extend.</p></div>
+      </div>
+    </section>
+  );
+}
+
+function App() {
+  const [view, setView] = useState(null);
+  const lenis = useRef();
+  useEffect(() => {
+    lenis.current = new Lenis(); lenis.current.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.current.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
+    const n = { v: 0 }, b = document.querySelector('.loader b');
+    gsap.timeline({ onComplete: () => { window.__loaded = true; } })
+      .to(n, { v: 100, duration: 1.8, ease: 'power2.inOut', onUpdate: () => { b.textContent = Math.round(n.v) + '%'; } })
+      .to('.loader', { yPercent: -100, duration: 0.9, ease: 'expo.inOut' });
+    const scr = useScrambleNav();
+    document.querySelectorAll('nav span').forEach(s => s.onmouseenter = () => scr(s));
+  }, []);
+  // page transition: curtain up, swap view, curtain away
+  function go(next) {
+    gsap.fromTo('.curtain', { yPercent: 100, y: 0, visibility: 'visible' }, { yPercent: 0, duration: 0.6, ease: 'expo.in', onComplete: () => setView(next) });
+  }
+  const first = useRef(true);
+  useEffect(() => {          // runs after React shows the new view: reset scroll, then lift the curtain
+    if (first.current) { first.current = false; return; }
+    lenis.current.scrollTo(0, { immediate: true }); window.scrollTo(0, 0);
+    ScrollTrigger.refresh();
+    gsap.to('.curtain', { yPercent: -100, duration: 0.7, ease: 'expo.out', delay: 0.15 });
+  }, [view]);
+  return (
+    <>
+      <div className="loader"><b>0%</b><span>Lumen Studio · Loading the good stuff</span></div>
+      <div className="curtain" />
+      <Cursor />
+      <nav><div style={{ fontWeight: 900, fontSize: 20, letterSpacing: -1 }}>lumen®</div><div className="links"><span>Work</span><span>Studio</span><span>Contact</span></div></nav>
+      {view ? <Case w={view} back={() => go(null)} /> : <Home open={w => go(w)} />}
+      <footer><span>Lumen Studio · Demo project</span><span>React · GSAP ScrollTrigger · Lenis</span></footer>
+    </>
+  );
+}
+function useScrambleNav() {
+  return el => { const to = el.dataset.t || (el.dataset.t = el.textContent); let f = 0; clearInterval(el._s);
+    el._s = setInterval(() => { el.textContent = [...to].map((c, i) => i < f / 2 ? c : GLYPHS[Math.random() * GLYPHS.length | 0]).join(''); if (++f > to.length * 2) { clearInterval(el._s); el.textContent = to; } }, 30); };
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
